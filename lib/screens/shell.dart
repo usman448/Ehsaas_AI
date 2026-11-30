@@ -2,7 +2,9 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import '../app.dart';
 import '../data/emotions.dart';
+import '../utils/urdu_check.dart';
 import '../widgets/common.dart';
+import '../widgets/voice_mic_button.dart';
 import 'analysis_screens.dart';
 import 'history_screen.dart';
 import 'settings_screen.dart';
@@ -82,10 +84,15 @@ class HomeScreen extends StatelessWidget {
               style: urduStyle(19),
               decoration: InputDecoration(border: InputBorder.none, filled: false, counterText: '', hintText: 'یہاں اپنا اردو جملہ لکھیں...', hintTextDirection: TextDirection.rtl, hintStyle: urduStyle(16, color: cs.onSurfaceVariant)),
             ),
-            ListenableBuilder(
-              listenable: draft,
-              builder: (_, __) => Align(alignment: Alignment.centerLeft, child: Text('${draft.text.length} / 280', style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600))),
-            ),
+            Row(children: [
+              Expanded(
+                child: ListenableBuilder(
+                  listenable: draft,
+                  builder: (_, __) => Align(alignment: Alignment.centerLeft, child: Text('${draft.text.length} / 280', style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12, fontWeight: FontWeight.w600))),
+                ),
+              ),
+              VoiceMicButton(controller: draft),
+            ]),
             const SizedBox(height: 12),
             Row(children: [
               Expanded(child: OutlinedButton.icon(style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 15), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16))), onPressed: draft.clear, icon: const Icon(Icons.close, size: 18), label: const Text('Clear'))),
@@ -99,6 +106,10 @@ class HomeScreen extends StatelessWidget {
                     final t = draft.text.trim();
                     if (t.isEmpty) {
                       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please enter an Urdu sentence')));
+                      return;
+                    }
+                    if (!isUrduText(t)) {
+                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please write or speak a valid Urdu sentence. English, Roman Urdu or numbers only are not allowed.')));
                       return;
                     }
                     Navigator.push(context, MaterialPageRoute(builder: (_) => ProcessingScreen(text: t)));
